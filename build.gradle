@@ -1,12 +1,17 @@
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+import org.gradle.api.tasks.SourceSetContainer
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
 plugins {
     id 'java'
+    id 'jacoco'
+    id 'org.springframework.boot' version '4.0.5' apply false
+    id 'io.spring.dependency-management' version '1.1.7' apply false
 }
 
 group = 'com.sky'
 version = '0.0.1-SNAPSHOT'
 description = 'learning'
-
-
 
 repositories {
     mavenCentral()
@@ -15,6 +20,73 @@ repositories {
 dependencies {
 }
 
-tasks.named('test') {
-    useJUnitPlatform()
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'jacoco'
+
+    group = rootProject.group
+    version = rootProject.version
+
+    repositories {
+        mavenCentral()
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    dependencyManagement {
+        imports {
+            mavenBom SpringBootPlugin.BOM_COORDINATES
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+
+    jacoco {
+        toolVersion = '0.8.13'
+    }
+
+    tasks.named('test') {
+        finalizedBy tasks.named('jacocoTestReport')
+    }
+
+    tasks.named('jacocoTestReport', JacocoReport) {
+        dependsOn tasks.named('test')
+
+        reports {
+            xml.required = true
+            html.required = true
+            csv.required = false
+        }
+    }
+}
+
+tasks.register('jacocoRootReport', JacocoReport) {
+    dependsOn subprojects.collect { it.tasks.named('test') }
+
+    executionData.from(files(subprojects.collect { project ->
+        project.fileTree(project.layout.buildDirectory.dir('jacoco')) {
+            include '*.exec'
+        }
+    }))
+
+    sourceDirectories.from(files(subprojects.collect { project ->
+        project.extensions.findByType(SourceSetContainer)?.named('main')?.get()?.allSource?.srcDirs ?: []
+    }))
+
+    classDirectories.from(files(subprojects.collect { project ->
+        project.extensions.findByType(SourceSetContainer)?.named('main')?.get()?.output ?: []
+    }))
+
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
 }

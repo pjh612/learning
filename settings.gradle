@@ -1,3 +1,6 @@
 rootProject.name = 'learning'
 
 include 'problem-api'
+include 'problem-domain'
+include 'problem-application'
+include 'problem-infrastructure'

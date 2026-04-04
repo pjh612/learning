@@ -1,0 +1,14 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'problem-application'
+
+dependencies {
+    api project(':problem-domain')
+    implementation 'org.springframework:spring-tx'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.assertj:assertj-core'
+    testImplementation 'org.mockito:mockito-core'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
