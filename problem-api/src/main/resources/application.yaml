@@ -1,3 +1,26 @@
 spring:
   application:
     name: problem-api
+  datasource:
+    url: jdbc:mysql://localhost:3306/problem_api?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
+    username: learning
+    password: learning
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  random-problem:
+    min-solver-count-for-rate: 30
+  dummy-data:
+    enabled: true
