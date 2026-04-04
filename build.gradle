@@ -1,0 +1,20 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.sky'
+version = '0.0.1-SNAPSHOT'
+description = 'learning'
+
+
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
