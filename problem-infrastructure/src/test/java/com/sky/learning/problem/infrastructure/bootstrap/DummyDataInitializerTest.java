@@ -1,6 +1,6 @@
-package com.sky.learning.problem.api;
+package com.sky.learning.problem.infrastructure.bootstrap;
 
-import com.sky.learning.problem.infrastructure.bootstrap.DummyDataInitializer;
+import com.sky.learning.problem.InfrastructureIntegrationTestConfiguration;
 import com.sky.learning.problem.infrastructure.persistence.jpa.chapter.ChapterJpaRepository;
 import com.sky.learning.problem.infrastructure.persistence.jpa.problem.ProblemAttemptJpaRepository;
 import com.sky.learning.problem.infrastructure.persistence.jpa.problem.ProblemJpaRepository;
@@ -14,7 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(properties = "app.dummy-data.enabled=true")
+@SpringBootTest(classes = InfrastructureIntegrationTestConfiguration.class, properties = "app.dummy-data.enabled=true")
 class DummyDataInitializerTest {
 
     @Autowired
@@ -37,14 +37,14 @@ class DummyDataInitializerTest {
 
     @Test
     @DisplayName("더미 데이터 초기화는 기동 시 1회 수행되고 중복 적재를 건너뛴다")
-    void shouldInitializeDummyDataOnStartupAndSkipDuplicateSeeding() throws Exception {
+    void shouldInitializeDummyDataOnStartupAndSkipDuplicateSeeding() {
         assertThat(learningUserRepository.count()).isEqualTo(35L);
         assertThat(chapterRepository.count()).isEqualTo(2L);
         assertThat(problemRepository.count()).isEqualTo(6L);
         assertThat(problemAttemptRepository.count()).isEqualTo(43L);
         assertThat(problemStatisticsRepository.count()).isEqualTo(6L);
 
-        dummyDataInitializer.run(new DefaultApplicationArguments(new String[0]));
+        dummyDataInitializer.run(new DefaultApplicationArguments());
 
         assertThat(learningUserRepository.count()).isEqualTo(35L);
         assertThat(chapterRepository.count()).isEqualTo(2L);
